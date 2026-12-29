@@ -122,23 +122,23 @@
         .btn-fight-pulse {
             animation: fightPulse 2.4s infinite;
         }
+
+        /* Mobile Bottom Safe Spacing */
+        @media (max-width: 767px) {
+            body {
+                padding-bottom: 84px;
+                overflow-x: hidden;
+            }
+            input, textarea, select {
+                font-size: 16px !important; /* Prevents iOS auto-zoom */
+            }
+        }
     </style>
 </head>
 <body class="stadium-bg text-zinc-100 font-sans min-h-screen antialiased selection:bg-arena-crimson selection:text-white flex flex-col">
 
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Top Live Event Broadcast Strip -->
-    <div class="bg-arena-crimson text-white overflow-hidden py-1.5 border-b border-black/40 select-none">
-        <div class="ticker-track font-hud text-[11px] font-bold uppercase tracking-[0.22em]">
-            <span class="px-6">🔥 ALLIANCE MUAY THAI • SPARRING NIGHT</span>
-            <span class="px-6">⚡ ZERO REPETIÇÕES GARANTIDO</span>
-            <span class="px-6">🥊 @AMT_ALLIANCEMUAYTHAI</span>
-            <span class="px-6">🏆 SAWADEE KRAP • BOM TREINO A TODOS</span>
-            <span class="px-6">🔥 ALLIANCE MUAY THAI • SPARRING NIGHT</span>
-            <span class="px-6">⚡ ZERO REPETIÇÕES GARANTIDO</span>
-            <span class="px-6">🥊 @AMT_ALLIANCEMUAYTHAI</span>
+    <div id="toast-container" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
             <span class="px-6">🏆 SAWADEE KRAP • BOM TREINO A TODOS</span>
         </div>
     </div>
@@ -340,102 +340,6 @@
             </div>
         </section>
 
-        <!-- YOUTUBE / YOUTUBE MUSIC PLAYLIST PLAYER -->
-        <section id="music-widget" class="rounded-3xl border border-white/10 bg-arena-panel/90 backdrop-blur-md p-5 sm:p-6 shadow-2xl">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-arena-crimson/20 border border-arena-crimson/40 flex items-center justify-center text-xl shrink-0">
-                        🎵
-                    </div>
-                    <div>
-                        <div class="font-hud text-[11px] font-bold uppercase tracking-[0.25em] text-arena-gold">
-                            Trilha do Treino • YouTube / Music
-                        </div>
-                        <p class="text-xs text-zinc-400 mt-0.5">
-                            Cole o link de uma playlist pública para tocar durante o sparring.
-                        </p>
-                    </div>
-                </div>
-
-                <form onsubmit="loadPlaylistFromInput(event)" class="flex flex-1 md:max-w-lg gap-2">
-                    <input type="text" id="playlist-url-input" placeholder="https://music.youtube.com/playlist?list=..."
-                        class="flex-1 bg-black/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-arena-gold transition">
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-xl bg-arena-gold hover:bg-yellow-400 text-black font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer shrink-0">
-                        Carregar
-                    </button>
-                    <button type="button" id="btn-clear-playlist" onclick="clearPlaylist()"
-                        class="hidden px-3 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-crimson hover:text-arena-crimson text-zinc-400 font-hud font-bold text-xs uppercase transition cursor-pointer" title="Fechar player">
-                        ✕
-                    </button>
-                </form>
-            </div>
-
-            <!-- Botões rápidos de estilos musicais (puxam músicas aleatórias do YouTube) -->
-            <div class="mt-4 pt-3 border-t border-white/10">
-                <div class="font-hud text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 mb-2">
-                    Estilos rápidos • toque aleatório do YouTube
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="loadGenreRadio('rap')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        🎤 Rap / Trap
-                    </button>
-                    <button type="button" onclick="loadGenreRadio('rock')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        🎸 Rock / Metal
-                    </button>
-                    <button type="button" onclick="loadGenreRadio('eletronica')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        🎧 Eletrônica
-                    </button>
-                    <button type="button" onclick="loadGenreRadio('funk')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        🔥 Funk
-                    </button>
-                    <button type="button" onclick="loadGenreRadio('muaythai')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        🥊 Sarama / Muay Thai
-                    </button>
-                    <button type="button" onclick="loadGenreRadio('treino')"
-                        class="px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold text-zinc-200 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
-                        💪 Treino Pesado
-                    </button>
-                </div>
-            </div>
-
-            <div id="playlist-embed-wrapper" class="hidden mt-4 rounded-2xl overflow-hidden border border-white/10 bg-black">
-                <!-- Controles externos (Play/Pause, Voltar, Avançar) para YouTube / YouTube Music -->
-                <div id="yt-controls-bar" class="flex items-center justify-center gap-2 sm:gap-3 px-4 py-2.5 bg-arena-panel/95">
-                    <button type="button" onclick="ytPlayerCommand('previousVideo')"
-                        class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:text-arena-gold text-zinc-200 font-hud text-xs font-bold uppercase tracking-wider transition cursor-pointer"
-                        title="Música anterior">
-                        ⏮ Voltar
-                    </button>
-                    <button type="button" id="btn-yt-playpause" onclick="toggleYtPlayPause()"
-                        class="px-5 py-2 rounded-xl bg-arena-crimson hover:bg-red-500 text-white font-hud text-xs font-bold uppercase tracking-widest transition cursor-pointer shadow-lg shadow-red-900/30"
-                        title="Tocar / Pausar">
-                        ▶ Play
-                    </button>
-                    <button type="button" onclick="ytPlayerCommand('nextVideo')"
-                        class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold hover:text-arena-gold text-zinc-200 font-hud text-xs font-bold uppercase tracking-wider transition cursor-pointer"
-                        title="Próxima música">
-                        Avançar ⏭
-                    </button>
-                    <span id="yt-time-display"
-                        class="ml-1 px-2.5 py-1.5 rounded-lg bg-black/70 border border-white/10 font-mono text-xs text-arena-gold tracking-wider"
-                        title="Tempo rodando da música">
-                        00:00
-                    </span>
-                </div>
-                <div class="w-full h-[180px] sm:h-[200px] bg-black border-t border-white/10">
-                    <iframe id="playlist-iframe" class="w-full h-full" src="" title="Playlist YouTube Music"
-                        frameborder="0" referrerpolicy="strict-origin-when-cross-origin"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                </div>
-            </div>
-        </section>
-
         <!-- EMPTY ARENA STATE -->
         <div id="empty-state" class="rounded-3xl border border-dashed border-white/15 bg-arena-panel/40 py-16 sm:py-24 px-6 text-center">
             <div class="font-poster text-6xl sm:text-7xl tracking-wider text-white/10 uppercase select-none mb-2">
@@ -507,6 +411,26 @@
         </footer>
     </main>
 
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-arena-void/95 backdrop-blur-xl border-t border-white/15 px-3 py-2 flex items-center justify-around gap-1 shadow-[0_-8px_30px_rgba(0,0,0,0.7)]">
+        <button onclick="scrollToSection('top')" class="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-zinc-300 active:bg-white/10 transition cursor-pointer min-w-[64px]">
+            <span class="text-lg leading-none">👥</span>
+            <span class="font-hud text-[10px] font-bold uppercase tracking-wider">Atletas</span>
+        </button>
+        <button onclick="triggerDraw()" class="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-arena-crimson to-arena-gold text-black font-poster text-lg uppercase tracking-wider shadow-lg active:scale-95 transition cursor-pointer">
+            <span>⚡</span>
+            <span>Sortear</span>
+        </button>
+        <button onclick="scrollToSection('timer-widget')" class="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-zinc-300 active:bg-white/10 transition cursor-pointer min-w-[64px]">
+            <span class="text-lg leading-none">🔔</span>
+            <span class="font-hud text-[10px] font-bold uppercase tracking-wider">Timer</span>
+        </button>
+        <button onclick="scrollToSection('history-panel')" class="flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl text-zinc-300 active:bg-white/10 transition cursor-pointer min-w-[64px]">
+            <span class="text-lg leading-none">📜</span>
+            <span class="font-hud text-[10px] font-bold uppercase tracking-wider">Histórico</span>
+        </button>
+    </nav>
+
     <!-- Slide-over Drawer: Full Roster Management -->
     <div id="roster-backdrop" onclick="toggleRosterDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden"></div>
     <aside id="roster-drawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-arena-panel border-l border-white/15 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
@@ -561,7 +485,6 @@
             renderParticipants();
             renderHistory();
             updateDrawButtonLabel();
-            loadSavedPlaylist();
         });
 
         function saveState() {
@@ -1211,184 +1134,13 @@
             updateTimerUI();
         }
 
-        // --- YouTube / YouTube Music Playlist Embed ---
-        let ytIsPlaying = false;
-        let ytElapsedSeconds = 0;
-        let ytTimerInterval = null;
-
-        function updateYtTimeDisplay() {
-            const el = document.getElementById('yt-time-display');
-            if (el) el.textContent = formatTime(ytElapsedSeconds);
-        }
-
-        function startYtTimer() {
-            if (ytTimerInterval) return;
-            ytTimerInterval = setInterval(() => {
-                ytElapsedSeconds++;
-                updateYtTimeDisplay();
-            }, 1000);
-        }
-
-        function stopYtTimer() {
-            if (ytTimerInterval) {
-                clearInterval(ytTimerInterval);
-                ytTimerInterval = null;
-            }
-        }
-
-        function resetYtTimer() {
-            ytElapsedSeconds = 0;
-            updateYtTimeDisplay();
-        }
-
-        function ytPlayerCommand(func) {
-            const iframe = document.getElementById('playlist-iframe');
-            if (!iframe || !iframe.contentWindow) return;
-            iframe.contentWindow.postMessage(JSON.stringify({
-                event: 'command',
-                func: func,
-                args: []
-            }), '*');
-            if (func === 'nextVideo' || func === 'previousVideo') {
-                resetYtTimer();
-            }
-        }
-
-        function toggleYtPlayPause() {
-            const btn = document.getElementById('btn-yt-playpause');
-            if (ytIsPlaying) {
-                ytPlayerCommand('pauseVideo');
-                ytIsPlaying = false;
-                stopYtTimer();
-                if (btn) btn.textContent = '▶ Play';
-            } else {
-                ytPlayerCommand('playVideo');
-                ytIsPlaying = true;
-                startYtTimer();
-                if (btn) btn.textContent = '⏸ Pause';
-            }
-        }
-
-        function extractPlaylistId(url) {
-            if (!url) return null;
-            const trimmed = url.trim();
-            // Accept raw playlist ID or full URL with list=...
-            const match = trimmed.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) return match[1];
-            if (/^[a-zA-Z0-9_-]{12,}$/.test(trimmed)) return trimmed;
-            return null;
-        }
-
-        function applyPlaylistEmbed(listId, save = true) {
-            const wrapper = document.getElementById('playlist-embed-wrapper');
-            const iframe = document.getElementById('playlist-iframe');
-            const clearBtn = document.getElementById('btn-clear-playlist');
-            const btnPlay = document.getElementById('btn-yt-playpause');
-            if (!wrapper || !iframe) return;
-
-            iframe.src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&enablejsapi=1`;
-            ytIsPlaying = true;
-            resetYtTimer();
-            startYtTimer();
-            if (btnPlay) btnPlay.textContent = '⏸ Pause';
-            wrapper.classList.remove('hidden');
-            clearBtn.classList.remove('hidden');
-            if (save) {
-                try {
-                    localStorage.setItem('amt_playlist_id', listId);
-                } catch (e) { /* ignore storage errors */ }
-            }
-        }
-
-        function loadPlaylistFromInput(e) {
-            e.preventDefault();
-            const input = document.getElementById('playlist-url-input');
-            const listId = extractPlaylistId(input.value);
-            if (!listId) {
-                showToast('Cole um link válido de playlist (com list=...).', 'error');
+        function scrollToSection(target) {
+            if (target === 'top') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
-            applyPlaylistEmbed(listId, true);
-            showToast('Playlist carregada! Só dar play 🎵', 'gold');
-        }
-
-        function loadSavedPlaylist() {
-            try {
-                const savedId = localStorage.getItem('amt_playlist_id');
-                if (savedId) {
-                    const input = document.getElementById('playlist-url-input');
-                    if (input) input.value = `https://music.youtube.com/playlist?list=${savedId}`;
-                    applyPlaylistEmbed(savedId, false);
-                }
-            } catch (e) { /* ignore */ }
-        }
-
-        function clearPlaylist() {
-            const wrapper = document.getElementById('playlist-embed-wrapper');
-            const iframe = document.getElementById('playlist-iframe');
-            const clearBtn = document.getElementById('btn-clear-playlist');
-            const input = document.getElementById('playlist-url-input');
-            stopYtTimer();
-            resetYtTimer();
-            ytIsPlaying = false;
-            iframe.src = '';
-            wrapper.classList.add('hidden');
-            clearBtn.classList.add('hidden');
-            input.value = '';
-            try { localStorage.removeItem('amt_playlist_id'); } catch (e) { /* ignore */ }
-            showToast('Playlist removida.', 'info');
-        }
-
-        // --- Quick Genre Radio (random YouTube search playlist) ---
-        const GENRE_QUERIES = {
-            rap: {
-                label: 'Rap / Trap',
-                terms: ['rap treino pesado playlist', 'hip hop workout mix', 'trap brasil treino mix', 'boom bap workout playlist']
-            },
-            rock: {
-                label: 'Rock / Metal',
-                terms: ['rock workout mix', 'heavy metal gym playlist', 'nu metal treino pesado', 'hard rock workout playlist']
-            },
-            eletronica: {
-                label: 'Eletrônica',
-                terms: ['edm workout mix', 'phonk workout gym', 'electronic training mix', 'house music workout playlist']
-            },
-            funk: {
-                label: 'Funk',
-                terms: ['funk treino academia mix', 'funk automotivo treino', 'funk mandelao mix', 'funk pesado academia']
-            },
-            muaythai: {
-                label: 'Sarama / Muay Thai',
-                terms: ['muay thai sarama fight music', 'wramuay muay thai music', 'muay thai training music thailand']
-            },
-            treino: {
-                label: 'Treino Pesado',
-                terms: ['sparring workout music mix', 'boxing training music', 'fight night hype music', 'mma gym motivation mix']
-            }
-        };
-
-        function loadGenreRadio(genreKey) {
-            const genre = GENRE_QUERIES[genreKey];
-            if (!genre) return;
-
-            const wrapper = document.getElementById('playlist-embed-wrapper');
-            const iframe = document.getElementById('playlist-iframe');
-            const clearBtn = document.getElementById('btn-clear-playlist');
-            const btnPlay = document.getElementById('btn-yt-playpause');
-            if (!wrapper || !iframe) return;
-
-            const randomTerm = genre.terms[Math.floor(Math.random() * genre.terms.length)];
-            // listType=search loads a dynamic YouTube playlist based on the query
-            iframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(randomTerm)}&autoplay=1&rel=0&enablejsapi=1`;
-
-            ytIsPlaying = true;
-            resetYtTimer();
-            startYtTimer();
-            if (btnPlay) btnPlay.textContent = '⏸ Pause';
-            wrapper.classList.remove('hidden');
-            clearBtn.classList.remove('hidden');
-
-            showToast(`Tocando estilo ${genre.label} (aleatório) 🎧`, 'gold');
+            const el = document.getElementById(target);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     </script>
 </body>
