@@ -139,9 +139,6 @@
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
-            <span class="px-6">🏆 SAWADEE KRAP • BOM TREINO A TODOS</span>
-        </div>
-    </div>
 
     <!-- Minimal Brutalist Topbar -->
     <header class="sticky top-0 z-40 bg-arena-void/80 backdrop-blur-xl border-b border-white/10">
@@ -326,7 +323,7 @@
                 </div>
 
                 <!-- Controls -->
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center justify-center gap-2">
                     <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2.5 rounded-xl bg-arena-crimson hover:bg-red-500 text-white font-hud font-bold text-xs uppercase tracking-widest transition cursor-pointer shadow-lg shadow-red-900/30">
                         ▶ Iniciar
                     </button>
@@ -335,6 +332,9 @@
                     </button>
                     <button onclick="playGong(1)" class="px-3.5 py-2.5 rounded-xl border border-arena-gold/40 bg-arena-gold/10 hover:bg-arena-gold/20 text-arena-gold font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer" title="Testar gongo">
                         🔔 Gongo
+                    </button>
+                    <button onclick="toggleTimerFullscreen()" class="px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:border-arena-gold text-zinc-200 font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer" title="Cronômetro em Tela Cheia">
+                        ⛶ Tela Cheia
                     </button>
                 </div>
             </div>
@@ -564,6 +564,12 @@
             const name = input.value.trim();
             if (!name) return;
 
+            if (participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+                showToast(`${name} já está na lista!`, 'info');
+                input.select();
+                return;
+            }
+
             participants.push(name);
             input.value = '';
             input.focus();
@@ -571,6 +577,35 @@
             renderParticipants();
             renderHistory();
             showToast(`${name} entrou no card!`);
+        }
+
+        function addBulkNames() {
+            const textarea = document.getElementById('bulk-textarea');
+            const names = textarea.value.split(/[\n,]+/).map(n => n.trim()).filter(Boolean);
+            if (!names.length) {
+                showToast('Cole pelo menos um nome.', 'error');
+                return;
+            }
+            const existing = new Set(participants.map(p => p.toLowerCase()));
+            const uniqueNew = [];
+            names.forEach(n => {
+                const key = n.toLowerCase();
+                if (!existing.has(key)) {
+                    existing.add(key);
+                    uniqueNew.push(n);
+                }
+            });
+            if (!uniqueNew.length) {
+                showToast('Todos os nomes já estavam na lista.', 'info');
+                return;
+            }
+            participants.push(...uniqueNew);
+            textarea.value = '';
+            saveState();
+            renderParticipants();
+            renderHistory();
+            switchTab('single');
+            showToast(`${uniqueNew.length} atleta(s) importado(s)!`);
         }
 
         function addBulkNames() {
@@ -1040,6 +1075,66 @@
             }
         }
 
+        // 10-second wooden clapper warning
+        function playClapper() {
+            try {
+                const ctx = ensureAudioCtx();
+                if (!ctx) return;
+                [0, 0.14].forEach(offset => {
+                    const start = ctx.currentTime + offset;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(1100, start);
+                    osc.frequency.exponentialRampToValueAtTime(420, start + 0.06);
+                    gain.gain.setValueAtTime(0.22, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.08);
+                });
+            } catch (e) { /* ignore */ }
+        }
+
+        // Screen Wake Lock (keeps phone screen on during timer)
+        let wakeLock = null;
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator && !wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => { wakeLock = null; });
+                }
+            } catch (e) { /* ignore unsupported */ }
+        }
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release().catch(() => {});
+                wakeLock = null;
+            }
+        }
+
+        // Fullscreen Timer Toggle
+        function toggleTimerFullscreen() {
+            const widget = document.getElementById('timer-widget');
+            if (!widget) return;
+            if (!document.fullscreenElement) {
+                if (widget.requestFullscreen) {
+                    widget.requestFullscreen().catch(() => showToast('Tela cheia não suportada neste navegador.', 'info'));
+                }
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Keyboard Shortcut: Spacebar to start/pause timer
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                toggleTimer();
+            }
+        });
+
         // --- Round Timer Logic ---
         let roundDuration = 180; // 3 min default
         let restDuration = 60;   // 1 min default
@@ -1098,14 +1193,20 @@
             if (timerInterval) {
                 clearInterval(timerInterval);
                 timerInterval = null;
+                releaseWakeLock();
                 updateTimerUI();
                 return;
             }
+            requestWakeLock();
             if (timerRemaining === (timerPhase === 'round' ? roundDuration : restDuration)) {
                 playGong(1);
             }
             timerInterval = setInterval(() => {
                 timerRemaining--;
+                if (timerPhase === 'round' && timerRemaining === 10) {
+                    playClapper();
+                    showToast('⏱ 10 segundos finais!', 'gold');
+                }
                 if (timerRemaining <= 0) {
                     if (timerPhase === 'round') {
                         playGong(3); // 3 rings = end of round
@@ -1129,6 +1230,7 @@
                 clearInterval(timerInterval);
                 timerInterval = null;
             }
+            releaseWakeLock();
             timerPhase = 'round';
             timerRemaining = roundDuration;
             updateTimerUI();
