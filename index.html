@@ -138,6 +138,39 @@
                 font-size: 16px !important; /* Prevents iOS auto-zoom */
             }
         }
+
+        /* Enhanced Fullscreen Timer Mode */
+        #timer-widget:fullscreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #050507;
+            padding: 2rem;
+            border: none;
+            border-radius: 0;
+        }
+        #timer-widget:fullscreen > div {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+        #timer-widget:fullscreen #timer-phase-label {
+            font-size: 1.25rem;
+            letter-spacing: 0.35em;
+        }
+        #timer-widget:fullscreen #timer-display {
+            font-size: clamp(5rem, 22vw, 14rem);
+            line-height: 0.95;
+            margin-top: 0.75rem;
+        }
+        #timer-widget:fullscreen .timer-icon-box {
+            display: none;
+        }
     </style>
 </head>
 <body class="stadium-bg text-zinc-100 font-sans min-h-screen antialiased selection:bg-arena-crimson selection:text-white flex flex-col">
@@ -303,11 +336,11 @@
         <section id="timer-widget" class="rounded-3xl border border-white/10 bg-arena-panel/90 backdrop-blur-md p-5 sm:p-6 shadow-2xl">
             <div class="flex flex-col md:flex-row items-center justify-between gap-5">
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-arena-crimson/20 border border-arena-crimson/50 flex items-center justify-center text-2xl shrink-0">
+                    <div class="timer-icon-box w-12 h-12 rounded-2xl bg-arena-crimson/20 border border-arena-crimson/50 flex items-center justify-center text-2xl shrink-0">
                         🔔
                     </div>
                     <div>
-                        <div class="font-hud text-[11px] font-bold uppercase tracking-[0.25em] text-arena-gold flex items-center gap-2">
+                        <div class="font-hud text-[11px] font-bold uppercase tracking-[0.25em] text-arena-gold flex items-center justify-center md:justify-start gap-2">
                             <span id="timer-phase-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
                             <span id="timer-phase-label">Cronômetro de Round</span>
                         </div>
