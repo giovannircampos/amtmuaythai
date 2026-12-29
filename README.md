@@ -1,93 +1,89 @@
-🥊 SPARRING NIGHT — Alliance Muay Thai
+🥊 Sparring Night — Alliance Muay Thai
 
-Aplicação web interativa em arquivo único (index.html) para organizar sorteios de sparring da Alliance Muay Thai (@amt_alliancemuaythai), com visual estilo transmissão de evento de luta (Fight Night), cronômetro de round com gongo e layout otimizado para celular (mobile) e desktop.
+Aplicação web completa para organizar sparrings de Muay Thai sem repetições, com cronômetro de round com gongo, player de música do Spotify e layout otimizado para celular e computador.
 
-Simples, rápido e direto ao ponto: adicione os nomes, sorteie lutas inéditas e controle os rounds direto pelo navegador.
+Desenvolvido para a Alliance Muay Thai (@amt_alliancemuaythai).
 
 ✨ Funcionalidades
 
-🎯 Sorteio Inteligente (Anti-Repetição)
+⚡ Sorteio Anti-Repetição
 
-Cadastro rápido: adicione alunos um por vez ou cole uma lista inteira (separada por linha ou vírgula), com bloqueio automático de nomes repetidos.
+Confrontos inéditos: o algoritmo garante que os alunos não se enfrentem duas vezes seguidas até que todos os confrontos possíveis sejam realizados.
 
-Botão + Exemplo: carrega 9 atletas na hora para testar o sistema.
+Cadastro rápido: adicione atletas um por vez ou cole uma lista inteira (com bloqueio automático de nomes duplicados).
 
-Algoritmo anti-repetição: usa backtracking embaralhado para garantir confrontos inéditos ao longo das rodadas.
+Botão + Exemplo: carrega 9 atletas prontos para testar o card em segundos.
 
-Troca individual de adversário: altere qualquer luta direto no card sem repetir confrontos.
+Rotação justa da reserva: quando há número ímpar de alunos, o sistema alterna quem fica no descanso/reserva.
 
-Rotação justa da reserva: com número ímpar de atletas, prioriza quem ainda não ficou no descanso.
+Troca individual (⇄ Trocar Adversário): altere uma luta específica sem quebrar o restante do card.
 
-Desfazer última rodada (↩ Desfazer): reverte a última rodada sorteada sem bagunçar o histórico.
+Desfazer rodada (↩ Desfazer): reverte a última rodada sem estragar o histórico.
 
-Gaveta lateral (Atletas): visualize e remova alunos a qualquer momento.
+Histórico da temporada: acompanha o progresso em tempo real e salva tudo automaticamente no navegador (localStorage).
 
-🔔 Cronômetro de Round com Gongo
+🔔 Cronômetro de Round & Gongo
 
-Presets rápidos: 2m / 1m, 3m / 1m e 5m / 1m.
+Áudio nativo (Web Audio API): toca o gongo sem depender de arquivos externos.
 
-Tempo personalizado: defina qualquer duração de luta e descanso em segundos.
+Presets rápidos + tempo personalizado: escolha 2m/1m, 3m/1m, 5m/1m ou defina qualquer tempo de luta e descanso.
 
-Contagem regressiva (3-2-1): bipes curtos de preparação antes do gongo inicial.
+Contagem regressiva 3-2-1: bip de preparação antes de iniciar o round.
 
-Aviso de 10 segundos finais: som de clapper (toque de madeira) quando faltam 10s para acabar o round.
+Aviso dos 10 segundos finais: som de clapper (madeira) para avisar o fim do round.
 
-Gongo metálico (Web Audio API): sem arquivos externos de áudio — 1 toque no início da luta/round e 3 toques no fim do round.
+Modo Tela Cheia (⛶ Tela Cheia): relógio gigante e centralizado para todo mundo enxergar de longe no tatame.
 
-Modo Tela Cheia (⛶ Tela Cheia): relógio gigante e centralizado para todo mundo enxergar do tatame.
+Wake Lock: impede que a tela do celular apague enquanto o cronômetro estiver rodando.
 
-Tela sempre acesa (Wake Lock): evita que a tela do celular apague enquanto o cronômetro estiver rodando.
+Atalho no PC: pressione Espaço para iniciar ou pausar o timer.
 
-Atalho no PC: pressione Espaço para iniciar/pausar o timer.
+🎧 Trilha do Treino (Spotify Embed)
+
+Player compacto do Spotify: escolha uma playlist pronta focada em treino ou cole qualquer link de playlist, álbum ou música do Spotify para tocar direto no site.
+
+Playlists integradas:
+
+💪 Beast Mode
+
+🎤 Rap Pesado
+
+🎸 Rock / Metal
+
+⚡ Power Hour
+
+Dica: para ouvir as músicas completas (em vez da prévia de 30s), basta estar logado no open.spotify.com no mesmo navegador.
 
 📱 Otimizado para Mobile & Compartilhamento
 
-Barra de navegação fixa no celular: atalhos rápidos para Atletas, Sortear, Timer e Histórico.
+Barra de navegação fixa no celular: acesso rápido com o polegar para Atletas, Sortear, Timer e Histórico.
 
-Layout responsivo: nenhum botão corta ou sai da tela em celulares pequenos (com proteção contra zoom automático no iOS).
+Layout responsivo: botões e formulários ajustados para não cortar em telas pequenas.
 
-Copiar Card para WhatsApp: gera o texto formatado da rodada pronto para colar no grupo da academia.
-
-Histórico persistente (localStorage): salva alunos, confrontos já realizados e progresso da temporada automaticamente no navegador.
+Copiar Card para WhatsApp: formata a rodada com emojis pronta para enviar no grupo da academia.
 
 🚀 Como usar
 
-Localmente
+Não precisa instalar nada nem ter servidor:
 
 Baixe ou clone este repositório.
 
-Abra o arquivo index.html em qualquer navegador moderno (Chrome, Edge, Firefox ou Safari).
+Abra o arquivo index.html diretamente no navegador (Chrome, Safari, Edge, etc.).
 
-Adicione os nomes dos alunos (ou clique em + Exemplo) e clique em SORTEAR LUTAS.
+Ou acesse a versão publicada pelo GitHub Pages.
 
-No GitHub Pages
+🛠️ Tecnologias
 
-Suba o arquivo index.html para o repositório no GitHub.
-
-Vá em Settings → Pages.
-
-Em Branch, selecione main e a pasta / (root), depois clique em Save.
-
-Acesse o link gerado pelo GitHub Pages direto no celular ou computador!
-
-🛠️ Tecnologias utilizadas
-
-HTML5 & JavaScript (Vanilla)
+HTML5 (arquivo único index.html, fácil de hospedar no GitHub Pages)
 
 Tailwind CSS (via CDN)
 
-Google Fonts (Anton, Space Grotesk e Inter)
+JavaScript Vanilla
 
-Web Audio API (gongo, clapper de 10s e contagem 3-2-1)
+Web Audio API (gongo, clapper e bips)
 
-Screen Wake Lock API (mantém a tela do celular acesa durante o round)
+Spotify Embed (player de música)
 
-Fullscreen API (cronômetro em tela cheia)
+LocalStorage (salvamento automático de atletas e histórico)
 
-localStorage (persistência dos dados no navegador)
-
-📸 Créditos
-
-Desenvolvido para os treinos de sparring da Alliance Muay Thai — @amt_alliancemuaythai.
-
-Sawadee Krap! 🙏
+Alliance Muay Thai • @amt_alliancemuaythai • Sawadee Krap 🙏
