@@ -243,9 +243,6 @@
                         <span id="odd-badge" class="hidden font-hud text-[11px] font-bold uppercase tracking-wider text-arena-gold">
                             ★ Nº ímpar (1 reserva)
                         </span>
-                        <span id="cycle-mini-stats" class="font-hud text-[11px] text-zinc-400 ml-auto uppercase tracking-wider">
-                            0 / 0 inéditas
-                        </span>
                     </div>
                 </div>
             </div>
@@ -336,7 +333,7 @@
                     <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-zinc-200 font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer">
                         Reset
                     </button>
-                    <button onclick="playGong(1)" class="px-3.5 py-2.5 rounded-xl border border-arena-gold/40 bg-arena-gold/10 hover:bg-arena-gold/20 text-arena-gold font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer" title="Tocar gongo agora">
+                    <button onclick="playGong(1)" class="px-3.5 py-2.5 rounded-xl border border-arena-gold/40 bg-arena-gold/10 hover:bg-arena-gold/20 text-arena-gold font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer" title="Testar gongo">
                         🔔 Gongo
                     </button>
                 </div>
@@ -429,11 +426,11 @@
                         class="ml-1 px-2.5 py-1.5 rounded-lg bg-black/70 border border-white/10 font-mono text-xs text-arena-gold tracking-wider"
                         title="Tempo rodando da música">
                         00:00
-                    </span>
+                <div class="w-full h-[180px] sm:h-[200px] bg-black border-t border-white/10">
+                    <iframe id="playlist-iframe" class="w-full h-full" src="" title="Playlist YouTube Music"
+                        frameborder="0" referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                 </div>
-                <!-- Vídeo oculto (modo somente áudio) -->
-                <iframe id="playlist-iframe" class="w-0 h-0 opacity-0 pointer-events-none" src="" title="Playlist YouTube Music"
-                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
         </section>
 
@@ -1287,11 +1284,11 @@
             const btnPlay = document.getElementById('btn-yt-playpause');
             if (!wrapper || !iframe) return;
 
-            iframe.src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0&enablejsapi=1`;
-            ytIsPlaying = false;
-            stopYtTimer();
+            iframe.src = `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&autoplay=1&rel=0&enablejsapi=1`;
+            ytIsPlaying = true;
             resetYtTimer();
-            if (btnPlay) btnPlay.textContent = '▶ Play';
+            startYtTimer();
+            if (btnPlay) btnPlay.textContent = '⏸ Pause';
             wrapper.classList.remove('hidden');
             clearBtn.classList.remove('hidden');
             if (save) {
@@ -1380,12 +1377,12 @@
 
             const randomTerm = genre.terms[Math.floor(Math.random() * genre.terms.length)];
             // listType=search loads a dynamic YouTube playlist based on the query
-            iframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(randomTerm)}&rel=0&enablejsapi=1`;
+            iframe.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(randomTerm)}&autoplay=1&rel=0&enablejsapi=1`;
 
-            ytIsPlaying = false;
-            stopYtTimer();
+            ytIsPlaying = true;
             resetYtTimer();
-            if (btnPlay) btnPlay.textContent = '▶ Play';
+            startYtTimer();
+            if (btnPlay) btnPlay.textContent = '⏸ Pause';
             wrapper.classList.remove('hidden');
             clearBtn.classList.remove('hidden');
 
