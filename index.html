@@ -281,6 +281,9 @@
                 <p id="card-subtitle" class="text-xs sm:text-sm text-zinc-400 mt-1"></p>
             </div>
             <div id="action-buttons" class="flex flex-wrap items-center gap-2">
+                <button id="btn-undo-round" onclick="undoLastRound()" class="hidden px-3.5 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-arena-gold font-hud font-bold text-xs uppercase tracking-widest flex items-center gap-1.5 transition cursor-pointer">
+                    ↩ Desfazer
+                </button>
                 <button onclick="copyForWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-hud font-bold text-xs uppercase tracking-widest flex items-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-900/30">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     Copiar Card
@@ -306,6 +309,32 @@
                         <div id="timer-display" class="font-poster text-4xl sm:text-5xl tracking-wider text-white leading-none mt-1">
                             03:00
                         </div>
+                    </div>
+                </div>
+
+                <!-- Preset Selector -->
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="setTimerPreset(120, 60)" class="timer-preset px-3 py-1.5 rounded-lg border border-white/10 bg-black/50 hover:border-arena-gold text-zinc-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                            2m / 1m
+                        </button>
+                        <button onclick="setTimerPreset(180, 60)" class="timer-preset px-3 py-1.5 rounded-lg border border-arena-gold/60 bg-arena-gold/15 text-arena-gold font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                            3m / 1m
+                        </button>
+                        <button onclick="setTimerPreset(300, 60)" class="timer-preset px-3 py-1.5 rounded-lg border border-white/10 bg-black/50 hover:border-arena-gold text-zinc-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                            5m / 1m
+                        </button>
+                    </div>
+                    <!-- Custom Time Inputs -->
+                    <div class="flex items-center gap-1.5 text-[11px] font-hud text-zinc-400">
+                        <span>Luta:</span>
+                        <input id="custom-round-sec" type="number" min="10" max="1200" value="180" class="w-16 px-2 py-1 rounded-lg bg-black/60 border border-white/15 text-white text-center focus:outline-none focus:border-arena-gold">
+                        <span>s / Desc:</span>
+                        <input id="custom-rest-sec" type="number" min="5" max="600" value="60" class="w-14 px-2 py-1 rounded-lg bg-black/60 border border-white/15 text-white text-center focus:outline-none focus:border-arena-gold">
+                        <span>s</span>
+                        <button onclick="applyCustomTimer()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-arena-gold hover:text-black text-zinc-200 font-bold uppercase transition cursor-pointer">
+                            OK
+                        </button>
                     </div>
                 </div>
 
@@ -608,22 +637,6 @@
             showToast(`${uniqueNew.length} atleta(s) importado(s)!`);
         }
 
-        function addBulkNames() {
-            const textarea = document.getElementById('bulk-textarea');
-            const names = textarea.value.split(/[\n,]+/).map(n => n.trim()).filter(Boolean);
-            if (!names.length) {
-                showToast('Cole pelo menos um nome.', 'error');
-                return;
-            }
-            participants.push(...names);
-            textarea.value = '';
-            saveState();
-            renderParticipants();
-            renderHistory();
-            switchTab('single');
-            showToast(`${names.length} atleta(s) importado(s)!`);
-        }
-
         function removeParticipant(idx) {
             participants.splice(idx, 1);
             saveState();
@@ -715,13 +728,30 @@
             showToast('Novo ciclo iniciado!', 'gold');
         }
 
-        // --- Smart Anti-Repeat Backtracking ---
-        function shuffle(array) {
-            const arr = [...array];
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
+        // Undo the last drawn round cleanly
+        function undoLastRound() {
+            if (roundsHistory.length === 0) {
+                showToast('Nenhuma rodada para desfazer.', 'info');
+                return;
             }
+            const removed = roundsHistory.shift();
+            removed.fights.forEach(f => foughtPairs.delete(getPairKey(f.red, f.blue)));
+            if (removed.reserve && restHistory.length > 0 && restHistory[restHistory.length - 1] === removed.reserve) {
+                restHistory.pop();
+            }
+            if (roundsHistory.length > 0) {
+                fights = roundsHistory[0].fights.map(f => ({ red: f.red, blue: f.blue }));
+                reserve = roundsHistory[0].reserve || null;
+            } else {
+                fights = [];
+                reserve = null;
+            }
+            saveState();
+            renderArena();
+            renderHistory();
+            updateDrawButtonLabel();
+            showToast(`Rodada #${removed.round} desfeita!`, 'info');
+        }
             return arr;
         }
 
@@ -866,6 +896,11 @@
             const fightCards = document.getElementById('fight-cards');
             const reserveCard = document.getElementById('reserve-card');
             const subtitle = document.getElementById('card-subtitle');
+            const undoBtn = document.getElementById('btn-undo-round');
+
+            if (undoBtn) {
+                undoBtn.classList.toggle('hidden', roundsHistory.length === 0);
+            }
 
             if (fights.length === 0 && !reserve) {
                 emptyState.classList.remove('hidden');
@@ -1097,14 +1132,24 @@
             } catch (e) { /* ignore */ }
         }
 
-        // Screen Wake Lock (keeps phone screen on during timer)
-        let wakeLock = null;
-        async function requestWakeLock() {
+        // Short beep for 3-2-1 countdown
+        function playBeep(freq = 880, duration = 0.09) {
             try {
-                if ('wakeLock' in navigator && !wakeLock) {
-                    wakeLock = await navigator.wakeLock.request('screen');
-                    wakeLock.addEventListener('release', () => { wakeLock = null; });
-                }
+                const ctx = ensureAudioCtx();
+                if (!ctx) return;
+                const start = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.18, start);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + duration + 0.02);
+            } catch (e) { /* ignore */ }
+        }
             } catch (e) { /* ignore unsupported */ }
         }
         function releaseWakeLock() {
@@ -1141,6 +1186,8 @@
         let timerRemaining = roundDuration;
         let timerPhase = 'round'; // 'round' | 'rest'
         let timerInterval = null;
+        let countdownInterval = null;
+        let countdownValue = 0;
 
         function formatTime(sec) {
             const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -1154,6 +1201,15 @@
             const dot = document.getElementById('timer-phase-dot');
             const btn = document.getElementById('btn-timer-toggle');
             if (!display) return;
+
+            if (countdownInterval) {
+                btn.textContent = '⏸ Cancelar';
+                label.textContent = 'PREPARAR...';
+                dot.className = 'w-2 h-2 rounded-full bg-arena-gold animate-ping';
+                display.textContent = `00:0${countdownValue}`;
+                display.className = 'font-poster text-4xl sm:text-5xl tracking-wider text-arena-gold leading-none mt-1';
+                return;
+            }
 
             display.textContent = formatTime(timerRemaining);
             if (timerInterval) {
@@ -1178,6 +1234,10 @@
         function setTimerPreset(rSec, restSec) {
             roundDuration = rSec;
             restDuration = restSec;
+            const rInput = document.getElementById('custom-round-sec');
+            const restInput = document.getElementById('custom-rest-sec');
+            if (rInput) rInput.value = rSec;
+            if (restInput) restInput.value = restSec;
             resetTimer();
             document.querySelectorAll('.timer-preset').forEach(b => {
                 b.className = 'timer-preset px-3 py-1.5 rounded-lg border border-white/10 bg-black/50 hover:border-arena-gold text-zinc-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer';
@@ -1185,22 +1245,27 @@
             if (event && event.currentTarget) {
                 event.currentTarget.className = 'timer-preset px-3 py-1.5 rounded-lg border border-arena-gold/60 bg-arena-gold/15 text-arena-gold font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer';
             }
-            showToast(`Timer ajustado: ${Math.floor(rSec/60)}m luta / ${Math.floor(restSec/60)}m descanso`, 'info');
+            showToast(`Timer ajustado: ${formatTime(rSec)} luta / ${formatTime(restSec)} descanso`, 'info');
         }
 
-        function toggleTimer() {
-            ensureAudioCtx();
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-                releaseWakeLock();
-                updateTimerUI();
+        function applyCustomTimer() {
+            const rVal = parseInt(document.getElementById('custom-round-sec').value, 10);
+            const restVal = parseInt(document.getElementById('custom-rest-sec').value, 10);
+            if (!rVal || rVal < 10 || !restVal || restVal < 5) {
+                showToast('Informe valores válidos (luta >= 10s, desc >= 5s).', 'error');
                 return;
             }
-            requestWakeLock();
-            if (timerRemaining === (timerPhase === 'round' ? roundDuration : restDuration)) {
-                playGong(1);
-            }
+            roundDuration = rVal;
+            restDuration = restVal;
+            resetTimer();
+            document.querySelectorAll('.timer-preset').forEach(b => {
+                b.className = 'timer-preset px-3 py-1.5 rounded-lg border border-white/10 bg-black/50 hover:border-arena-gold text-zinc-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer';
+            });
+            showToast(`Timer personalizado: ${formatTime(rVal)} luta / ${formatTime(restVal)} descanso`, 'gold');
+        }
+
+        function startTimerLoop() {
+            playGong(1);
             timerInterval = setInterval(() => {
                 timerRemaining--;
                 if (timerPhase === 'round' && timerRemaining === 10) {
@@ -1225,7 +1290,48 @@
             updateTimerUI();
         }
 
+        function toggleTimer() {
+            ensureAudioCtx();
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                releaseWakeLock();
+                updateTimerUI();
+                return;
+            }
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                releaseWakeLock();
+                updateTimerUI();
+                return;
+            }
+            requestWakeLock();
+            if (timerRemaining === roundDuration && timerPhase === 'round') {
+                countdownValue = 3;
+                playBeep(880, 0.08);
+                updateTimerUI();
+                countdownInterval = setInterval(() => {
+                    countdownValue--;
+                    if (countdownValue <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownInterval = null;
+                        startTimerLoop();
+                    } else {
+                        playBeep(880, 0.08);
+                        updateTimerUI();
+                    }
+                }, 1000);
+                return;
+            }
+            startTimerLoop();
+        }
+
         function resetTimer() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
             if (timerInterval) {
                 clearInterval(timerInterval);
                 timerInterval = null;
