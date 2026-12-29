@@ -394,6 +394,57 @@
             </div>
         </section>
 
+        <!-- YOUTUBE MUSIC QUICK LAUNCHER (Sem erro 153, abre direto no app/navegador) -->
+        <section id="music-widget" class="rounded-3xl border border-white/10 bg-arena-panel/90 backdrop-blur-md p-4 sm:p-5 shadow-2xl space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-lg shrink-0">
+                        🎧
+                    </div>
+                    <div>
+                        <div class="font-hud text-[11px] font-bold uppercase tracking-[0.22em] text-arena-gold">
+                            Trilha do Treino • Spotify
+                        </div>
+                        <p id="radio-now-playing" class="text-xs text-zinc-400">
+                            Cole um link do Spotify ou escolha um estilo abaixo.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="loadSpotifyEmbed('https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP')" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        💪 Beast Mode
+                    </button>
+                    <button onclick="loadSpotifyEmbed('https://open.spotify.com/playlist/37i9dQZF1DWY4xHQp97fN6')" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        🎤 Rap Pesado
+                    </button>
+                    <button onclick="loadSpotifyEmbed('https://open.spotify.com/playlist/37i9dQZF1DX9qNs32fujYe')" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        🎸 Rock / Metal
+                    </button>
+                    <button onclick="loadSpotifyEmbed('https://open.spotify.com/playlist/37i9dQZF1DX32NsLKyzScr')" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        ⚡ Power Hour
+                    </button>
+                    <button onclick="clearSpotifyEmbed()" id="btn-spotify-clear" class="hidden px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-zinc-300 hover:text-arena-crimson font-hud text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Spotify Link Input -->
+            <form onsubmit="handleCustomSpotify(event)" class="flex gap-2 w-full">
+                <input type="url" id="spotify-url-input" placeholder="Cole o link de uma playlist, álbum ou música do Spotify..."
+                    class="flex-1 min-w-0 bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 transition">
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-hud font-bold text-xs uppercase tracking-wider transition cursor-pointer shrink-0 whitespace-nowrap">
+                    Carregar
+                </button>
+            </form>
+
+            <!-- Compact Spotify Embed Container -->
+            <div id="spotify-embed-wrapper" class="hidden overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+                <iframe id="spotify-iframe" style="border-radius:12px" src="" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+        </section>
+
         <!-- EMPTY ARENA STATE -->
         <div id="empty-state" class="rounded-3xl border border-dashed border-white/15 bg-arena-panel/40 py-16 sm:py-24 px-6 text-center">
             <div class="font-poster text-6xl sm:text-7xl tracking-wider text-white/10 uppercase select-none mb-2">
@@ -1389,6 +1440,56 @@
             }
             const el = document.getElementById(target);
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // --- Compact Spotify Embed Player ---
+        function parseSpotifyEmbedUrl(rawUrl) {
+            try {
+                const url = new URL(rawUrl.trim());
+                if (!url.hostname.includes('spotify.com')) return null;
+                const match = url.pathname.match(/\/(playlist|album|track|artist)\/([a-zA-Z0-9]+)/);
+                if (!match) return null;
+                return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function loadSpotifyEmbed(rawUrl) {
+            const embedUrl = parseSpotifyEmbedUrl(rawUrl);
+            if (!embedUrl) {
+                showToast('Cole um link válido do Spotify.', 'error');
+                return;
+            }
+            const wrapper = document.getElementById('spotify-embed-wrapper');
+            const iframe = document.getElementById('spotify-iframe');
+            const clearBtn = document.getElementById('btn-spotify-clear');
+            const status = document.getElementById('radio-now-playing');
+            if (!wrapper || !iframe) return;
+
+            iframe.src = embedUrl;
+            wrapper.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+            if (status) status.innerHTML = 'Player <strong class="text-emerald-400">Spotify</strong> ativo! Logado no navegador = música inteira.';
+        }
+
+        function handleCustomSpotify(e) {
+            e.preventDefault();
+            const input = document.getElementById('spotify-url-input');
+            if (!input || !input.value.trim()) return;
+            loadSpotifyEmbed(input.value);
+            input.value = '';
+        }
+
+        function clearSpotifyEmbed() {
+            const wrapper = document.getElementById('spotify-embed-wrapper');
+            const iframe = document.getElementById('spotify-iframe');
+            const clearBtn = document.getElementById('btn-spotify-clear');
+            const status = document.getElementById('radio-now-playing');
+            if (iframe) iframe.src = '';
+            if (wrapper) wrapper.classList.add('hidden');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (status) status.textContent = 'Cole um link do Spotify ou escolha um estilo abaixo.';
         }
     </script>
 </body>
