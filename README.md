@@ -1,72 +1,74 @@
 🥊 SPARRING NIGHT — Alliance Muay Thai
 
-Aplicação web interativa em arquivo único (index.html) para organizar sorteios de sparring da Alliance Muay Thai (@amt_alliancemuaythai) com visual estilo transmissão de evento de luta (Fight Night).
+Aplicação web interativa em arquivo único (index.html) para organizar sorteios de sparring da Alliance Muay Thai (@amt_alliancemuaythai), com visual estilo transmissão de evento de luta (Fight Night), cronômetro de round com gongo e layout otimizado para celular (mobile) e desktop.
 
-Simples, rápido e direto ao ponto: sem cadastro de peso (kg) ou nível — é só adicionar os nomes, sortear e partir para o treino!
+Simples, rápido e direto ao ponto: adicione os nomes, sorteie lutas inéditas e controle os rounds direto pelo navegador.
 
 ✨ Funcionalidades
 
-Cadastro rápido de atletas
+🎯 Sorteio Inteligente (Anti-Repetição)
 
-Adição individual (1 por vez) ou importação em lote (colando uma lista de nomes separados por linha ou vírgula).
+Cadastro rápido: adicione alunos um por vez ou cole uma lista inteira (separada por linha ou vírgula), com bloqueio automático de nomes repetidos.
 
-Botão + Exemplo para testar o sorteio rapidamente com 9 atletas.
+Botão + Exemplo: carrega 9 atletas na hora para testar o sistema.
 
-Gaveta lateral (Roster Oficial) para gerenciar e remover alunos.
+Algoritmo anti-repetição: usa backtracking embaralhado para garantir confrontos inéditos ao longo das rodadas.
 
-Sorteio inteligente anti-repetição
+Troca individual de adversário: altere qualquer luta direto no card sem repetir confrontos.
 
-Algoritmo de backtracking embaralhado que garante confrontos inéditos entre os alunos ao longo das rodadas.
+Rotação justa da reserva: com número ímpar de atletas, prioriza quem ainda não ficou no descanso.
 
-Troca individual de adversário direto no card da luta, também evitando repetições.
+Desfazer última rodada (↩ Desfazer): reverte a última rodada sorteada sem bagunçar o histórico.
 
-Rotação justa de reserva: quando o número de alunos é ímpar, o sistema prioriza quem ainda não ficou no descanso.
+Gaveta lateral (Atletas): visualize e remova alunos a qualquer momento.
 
-Histórico persistente (localStorage)
+🔔 Cronômetro de Round com Gongo
 
-Salva automaticamente os alunos, os confrontos já realizados e o histórico de rodadas no navegador.
+Presets rápidos: 2m / 1m, 3m / 1m e 5m / 1m.
 
-Barra de progresso mostrando quantas combinações inéditas já foram feitas (feitos / total possível).
+Tempo personalizado: defina qualquer duração de luta e descanso em segundos.
 
-Alerta automático quando todas as lutas possíveis já ocorreram, com opção de zerar o histórico e iniciar um novo ciclo.
+Contagem regressiva (3-2-1): bipes curtos de preparação antes do gongo inicial.
 
-Cronômetro de Round com Gongo
+Aviso de 10 segundos finais: som de clapper (toque de madeira) quando faltam 10s para acabar o round.
 
-Presets rápidos: 2m/1m, 3m/1m e 5m/1m.
+Gongo metálico (Web Audio API): sem arquivos externos de áudio — 1 toque no início da luta/round e 3 toques no fim do round.
 
-Alternância automática entre Round e Descanso.
+Modo Tela Cheia (⛶ Tela Cheia): relógio gigante e centralizado para todo mundo enxergar do tatame.
 
-Som de gongo metálico gerado via Web Audio API (sem arquivos de áudio externos):
+Tela sempre acesa (Wake Lock): evita que a tela do celular apague enquanto o cronômetro estiver rodando.
 
-1 toque ao revelar o card sorteado e ao iniciar o round;
+Atalho no PC: pressione Espaço para iniciar/pausar o timer.
 
-3 toques ao finalizar o round;
+📱 Otimizado para Mobile & Compartilhamento
 
-Botão 🔔 Gongo para tocar manualmente.
+Barra de navegação fixa no celular: atalhos rápidos para Atletas, Sortear, Timer e Histórico.
 
-Trilha do Treino (YouTube / YouTube Music)
+Layout responsivo: nenhum botão corta ou sai da tela em celulares pequenos (com proteção contra zoom automático no iOS).
 
-Cole o link de qualquer playlist pública do YouTube ou YouTube Music para tocar direto no site.
+Copiar Card para WhatsApp: gera o texto formatado da rodada pronto para colar no grupo da academia.
 
-Botões rápidos de estilos (Rap / Trap, Rock / Metal, Eletrônica, Funk, Sarama / Muay Thai e Treino Pesado) que carregam músicas aleatórias do YouTube.
-
-Controles externos de ⏮ Voltar, ▶ Play / ⏸ Pause, Avançar ⏭ e contador de tempo da música (00:00).
-
-Exportação rápida para WhatsApp
-
-Botão Copiar Card que gera o texto formatado da rodada pronto para colar no grupo da academia.
+Histórico persistente (localStorage): salva alunos, confrontos já realizados e progresso da temporada automaticamente no navegador.
 
 🚀 Como usar
+
+Localmente
 
 Baixe ou clone este repositório.
 
 Abra o arquivo index.html em qualquer navegador moderno (Chrome, Edge, Firefox ou Safari).
 
-Adicione os nomes dos alunos (ou clique em + Exemplo).
+Adicione os nomes dos alunos (ou clique em + Exemplo) e clique em SORTEAR LUTAS.
 
-Clique em SORTEAR LUTAS para gerar o card da rodada.
+No GitHub Pages
 
-Dica: Não é necessário instalar nada nem rodar servidor local — tudo funciona diretamente no navegador.
+Suba o arquivo index.html para o repositório no GitHub.
+
+Vá em Settings → Pages.
+
+Em Branch, selecione main e a pasta / (root), depois clique em Save.
+
+Acesse o link gerado pelo GitHub Pages direto no celular ou computador!
 
 🛠️ Tecnologias utilizadas
 
@@ -76,9 +78,11 @@ Tailwind CSS (via CDN)
 
 Google Fonts (Anton, Space Grotesk e Inter)
 
-Web Audio API (síntese do som de gongo)
+Web Audio API (gongo, clapper de 10s e contagem 3-2-1)
 
-YouTube IFrame Embed API (player de playlists e rádios por estilo)
+Screen Wake Lock API (mantém a tela do celular acesa durante o round)
+
+Fullscreen API (cronômetro em tela cheia)
 
 localStorage (persistência dos dados no navegador)
 
